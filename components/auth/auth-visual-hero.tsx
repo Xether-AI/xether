@@ -40,8 +40,7 @@ export function AuthVisualHero() {
       transition={{ duration: 0.55, ease: "easeOut" }}
       className="w-full max-w-lg space-y-6"
     >
-      <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-700 shadow-2xs">
-        <Sparkles className="h-3.5 w-3.5" />
+      <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-700 shadow-xs">
         <span>{t("hero.badge")}</span>
       </div>
 
