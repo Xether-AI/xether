@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { api, safeRelativeRedirect } from "@/lib/api/client";
+import { api, safeAppRedirect } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Button } from "@/components/ui/button";
@@ -63,8 +63,9 @@ export function LoginForm({
     mutationFn: api.login,
     onSuccess: () => {
       toast.success(t("login.successToast"));
-      const fallback = process.env.NEXT_PUBLIC_APP_URL || "/";
-      window.location.assign(safeRelativeRedirect(redirectTo, fallback));
+      const fallback =
+        process.env.NEXT_PUBLIC_FRONTEND_APP_URL || "http://localhost:3001";
+      window.location.assign(safeAppRedirect(redirectTo, fallback));
     },
     onError: (err) =>
       toast.error(
