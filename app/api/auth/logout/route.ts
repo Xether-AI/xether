@@ -1,35 +1,44 @@
 import { NextResponse } from 'next/server'
-import { SESSION_COOKIE_ACCESS, SESSION_COOKIE_REFRESH } from '@/lib/server/session'
+import { getBackendBaseUrl, getBackendPath } from '@/lib/server/backend'
+import { safeAppRedirect } from '@/lib/security/redirect'
+import {
+  clearSessionCookies,
+  getAccessToken,
+  getRefreshToken,
+} from '@/lib/server/session'
+
+async function revokeUpstreamTokens() {
+  const baseUrl = getBackendBaseUrl()
+  if (!baseUrl) return
+  const [accessToken, refreshToken] = await Promise.all([getAccessToken(), getRefreshToken()])
+  if (!accessToken && !refreshToken) return
+
+  const logoutUrl = new URL(getBackendPath('AUTH_LOGOUT', '/api/v1/auth/logout'), baseUrl)
+  if (refreshToken) {
+    logoutUrl.searchParams.set('refresh_token', refreshToken)
+  }
+
+  await fetch(logoutUrl, {
+    method: 'POST',
+    headers: {
+      ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+    },
+    cache: 'no-store',
+  }).catch(() => undefined)
+}
 
 export async function POST() {
+  await revokeUpstreamTokens()
   const res = NextResponse.json({ ok: true })
-  return clearAuthCookies(res)
+  return clearSessionCookies(res)
 }
 
 export async function GET(req: Request) {
+  await revokeUpstreamTokens()
   const { searchParams } = new URL(req.url)
-  const rawRedirect = searchParams.get('redirect') || '/'
-  const isSafeRelative = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-  const redirectTo = isSafeRelative ? rawRedirect : '/'
-  const res = NextResponse.redirect(new URL(redirectTo, req.url))
-  return clearAuthCookies(res)
-}
-
-function clearAuthCookies(res: NextResponse) {
-  const secure = process.env.NODE_ENV === 'production'
-  res.cookies.set(SESSION_COOKIE_ACCESS, '', {
-    httpOnly: true,
-    secure,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 0,
-  })
-  res.cookies.set(SESSION_COOKIE_REFRESH, '', {
-    httpOnly: true,
-    secure,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 0,
-  })
-  return res
+  const rawRedirect = searchParams.get('redirect')
+  const safeTarget = rawRedirect ? safeAppRedirect(rawRedirect, '/') : '/'
+  const redirectUrl = safeTarget.startsWith('http') ? safeTarget : new URL(safeTarget, req.url)
+  const res = NextResponse.redirect(redirectUrl)
+  return clearSessionCookies(res)
 }

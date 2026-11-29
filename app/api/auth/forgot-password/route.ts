@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     )
   }
 
-  const path = getBackendPath('AUTH_FORGOT_PASSWORD', '/auth/forgot-password')
+  const path = getBackendPath('AUTH_FORGOT_PASSWORD', '/api/v1/auth/forgot-password')
   const body = await req.json().catch(() => ({}))
 
   const upstreamRes = await fetch(new URL(path, baseUrl), {
@@ -37,6 +37,5 @@ export async function POST(req: Request) {
     )
   }
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, ...(typeof data === 'object' && data !== null ? data : {}) })
 }
-
