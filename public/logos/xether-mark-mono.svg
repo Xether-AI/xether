@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 48 48" fill="currentColor">
+  <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(45 32 32)"/>
+  <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(135 32 32)"/>
+  <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(225 32 32)"/>
+  <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(315 32 32)"/>
+</svg>

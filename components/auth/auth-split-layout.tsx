@@ -15,7 +15,7 @@ import {
   PolarsLogo,
   PostgresLogo,
   SnowflakeLogo,
-  XetherBrandMark,
+  XetherLogo,
 } from "@/components/BrandLogos";
 
 const SCATTERED_STACK_TAGS = [
@@ -113,13 +113,7 @@ export function AuthSplitLayout({ children }: { children: React.ReactNode }) {
           href="/"
           className="inline-flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full pr-1"
         >
-          <XetherBrandMark size={30} variant="light" />
-          <span className="text-lg font-bold tracking-tight text-slate-950">
-            Xether{" "}
-            <span className="text-primary group-hover:opacity-90 transition-opacity">
-              AI
-            </span>
-          </span>
+          <XetherLogo size={28} variant="light" />
           <span className="hidden sm:inline-flex rounded-full border border-slate-200 bg-white/85 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shadow-2xs">
             {t("cloudPlatform")}
           </span>
