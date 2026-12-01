@@ -4,15 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { api, safeRelativeRedirect } from "@/lib/api/client";
+import { api, safeAppRedirect } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
@@ -63,8 +64,9 @@ export function LoginForm({
     mutationFn: api.login,
     onSuccess: () => {
       toast.success(t("login.successToast"));
-      const fallback = process.env.NEXT_PUBLIC_APP_URL || "/";
-      window.location.assign(safeRelativeRedirect(redirectTo, fallback));
+      const fallback =
+        process.env.NEXT_PUBLIC_FRONTEND_APP_URL || "http://localhost:3001";
+      window.location.assign(safeAppRedirect(redirectTo, fallback));
     },
     onError: (err) =>
       toast.error(
@@ -181,11 +183,12 @@ export function LoginForm({
           <Button
             type="submit"
             disabled={mutation.isPending}
+            aria-busy={mutation.isPending || undefined}
             className="w-full h-11 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
           >
             {mutation.isPending ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Spinner size="sm" />
                 {t("login.submitting")}
               </>
             ) : (

@@ -7,46 +7,48 @@ interface LogoProps {
 }
 
 /**
- * Geometric Xether AI emblem matching the Penpot design system.
+ * Minimalist Iris 45° geometric emblem for Xether AI.
  */
 export function XetherBrandMark({
+  size = 28,
+  variant: _variant = "light",
+  className = "",
+}: LogoProps & { variant?: "dark" | "light" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="8 8 48 48"
+      fill="currentColor"
+      className={`shrink-0 text-primary ${className}`}
+      aria-hidden="true"
+    >
+      <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(45 32 32)" />
+      <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(135 32 32)" />
+      <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(225 32 32)" />
+      <path d="M 42 11.29 A 23 23 0 0 1 54.20 38 H 42 Z" transform="rotate(315 32 32)" />
+    </svg>
+  );
+}
+
+/**
+ * Horizontal Iris 45° mark (primary) paired with SN Pro wordmark (secondary).
+ */
+export function XetherLogo({
   size = 28,
   variant = "light",
   className = "",
 }: LogoProps & { variant?: "dark" | "light" }) {
-  const isLight = variant === "light";
+  const textColor = variant === "dark" ? "text-slate-50" : "text-foreground";
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg border ${
-        isLight
-          ? "bg-slate-900 border-slate-700"
-          : "bg-[#0D151E] border-[#294947]"
-      } ${className}`}
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      <svg
-        width={Math.round(size * 0.6)}
-        height={Math.round(size * 0.6)}
-        viewBox="0 0 24 24"
-        fill="none"
+    <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
+      <XetherBrandMark size={size} variant={variant} />
+      <span
+        className={`font-sans text-lg leading-none tracking-[-0.02em] ${textColor}`}
       >
-        <rect
-          x="12"
-          y="2.5"
-          width="13.4"
-          height="13.4"
-          rx="2.6"
-          transform="rotate(45 12 2.5)"
-          fill="#78FCD6"
-        />
-        <circle
-          cx="12"
-          cy="12"
-          r="3.1"
-          fill={isLight ? "#0F172A" : "#0D151E"}
-        />
-      </svg>
+        <span className="font-bold">Xether</span>{" "}
+        <span className="font-normal opacity-75">AI</span>
+      </span>
     </span>
   );
 }

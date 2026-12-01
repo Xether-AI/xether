@@ -374,5 +374,54 @@
       "enterpriseSso": "Continuer avec Enterprise SSO",
       "orContinueWithEmail": "ou continuer par e-mail"
     }
+  },
+  "Contact": {
+    "metaTitle": "Contacter les ventes",
+    "metaDescription": "Échangez avec l'ingénierie Xether AI à propos des déploiements Dedicated VPC, BYOC, PostgreSQL FORCE RLS et des espaces multi-équipes.",
+    "backToHome": "Retour à l'accueil",
+    "badge": "ARCHITECTURE ENTREPRISE",
+    "title": "Échangez avec l'ingénierie Xether AI",
+    "subtitle": "Décrivez vos pipelines, exigences de conformité et topologie de déploiement. Vous parlerez directement avec un ingénieur infrastructure.",
+    "responseBadge": "< 4 h réponse typique d'ingénierie",
+    "highlightsTitle": "Conçu pour la mise en production",
+    "highlights": [
+      {
+        "title": "Dedicated VPC, BYOC & On-Premise",
+        "description": "Exécutez les workers Polars + DuckDB dans votre propre VPC AWS, GCP, Azure ou cluster privé sans aucune exfiltration de données."
+      },
+      {
+        "title": "PostgreSQL FORCE RLS & stockage vérifié",
+        "description": "Isolation stricte par organisation et par équipe, SSO SAML/OIDC, journaux d'audit immuables et artefacts vérifiés par SHA-256."
+      },
+      {
+        "title": "Projets illimités par équipe",
+        "description": "Structurez toute votre organisation ML avec des Organisations, des Équipes et un nombre illimité de projets sans plafond artificiel."
+      }
+    ],
+    "directTitle": "Canaux directs d'ingénierie",
+    "directEmailLabel": "Solutions & Architecture",
+    "directSecurityLabel": "Sécurité & Conformité",
+    "cardTitle": "Demander un échange technique",
+    "cardSubtitle": "Partagez votre stack et vos objectifs — nous reviendrons avec des notes d'architecture et un plan de déploiement adapté.",
+    "form": {
+      "nameLabel": "Nom complet",
+      "namePlaceholder": "Jane Doe",
+      "nameError": "Veuillez saisir votre nom (au moins 2 caractères).",
+      "emailLabel": "E-mail professionnel",
+      "emailPlaceholder": "jane@entreprise.com",
+      "emailError": "Veuillez saisir une adresse e-mail valide.",
+      "companyLabel": "Entreprise ou organisation",
+      "companyOptional": "Optionnel",
+      "companyPlaceholder": "Acme ML",
+      "messageLabel": "Comment pouvons-nous vous aider ?",
+      "messagePlaceholder": "Parlez-nous de vos volumes de données, orchestrateurs, exigences de conformité ou cibles BYOC…",
+      "messageError": "Merci d'en dire un peu plus (au moins 10 caractères).",
+      "submit": "Envoyer la demande",
+      "submitting": "Envoi en cours…",
+      "successToast": "Demande envoyée. Notre équipe d'ingénierie vous répondra rapidement.",
+      "successBanner": "Merci pour votre message — nous avons bien reçu votre demande et répondrons sous 4 heures ouvrées.",
+      "errorToast": "Impossible d'envoyer votre demande. Veuillez réessayer.",
+      "privacyNote": "Pas de spam ni de relances automatiques — votre message va directement à nos ingénieurs solutions."
+    }
   }
 }

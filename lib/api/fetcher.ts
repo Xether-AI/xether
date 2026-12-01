@@ -19,10 +19,21 @@ export async function apiFetch<T>(input: RequestInfo | URL, init?: ApiFetchOptio
 
   if (!res.ok) {
     const errorRecord = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : null
+    const rawDetail = errorRecord?.detail
+    const detailMessage = Array.isArray(rawDetail)
+      ? rawDetail
+          .map((item) =>
+            typeof item === 'object' && item !== null && 'msg' in item ? String((item as { msg: unknown }).msg) : '',
+          )
+          .filter(Boolean)
+          .join(', ')
+      : rawDetail
+        ? String(rawDetail)
+        : ''
     const message =
       errorRecord && 'error' in errorRecord && errorRecord.error
         ? String(errorRecord.error)
-        : `Request failed (${res.status})`
+        : detailMessage || `Request failed (${res.status})`
     throw new ApiError(message, res.status, data)
   }
 

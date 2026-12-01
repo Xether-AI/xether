@@ -1,0 +1,5 @@
+import { getBackendPath, proxyJson } from '@/lib/server/backend'
+
+export async function POST(req: Request) {
+  return proxyJson(req, getBackendPath('AUTH_RESET_PASSWORD', '/api/v1/auth/reset-password'))
+}

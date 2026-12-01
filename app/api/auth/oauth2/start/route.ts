@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { SESSION_COOKIE_ACCESS, SESSION_COOKIE_REFRESH } from '@/lib/server/session'
 import { getBackendPath, getBackendBaseUrl } from '@/lib/server/backend'
 import { safeRelativeRedirect } from '@/lib/security/redirect'
 

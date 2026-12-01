@@ -1,13 +1,24 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Mail,
+  User,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import * as z from "zod";
 
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
+import { analytics } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -19,17 +30,28 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
-import { analytics } from "@/lib/analytics";
 
-const schema = z.object({
-  name: z.string().min(2, "Please enter your name."),
-  email: z.string().email("Please enter a valid email."),
-  company: z.string().optional(),
-  message: z.string().min(10, "Tell us a bit more (at least 10 characters)."),
-});
+const ICON_INPUT_CLASS =
+  "h-11 rounded-xl pl-9 bg-slate-50/75 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:border-primary focus-visible:ring-primary/20";
 
 export function ContactForm() {
+  const t = useTranslations("Contact");
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        name: z.string().trim().min(2, t("form.nameError")),
+        email: z.string().trim().email(t("form.emailError")),
+        company: z.string().trim().optional(),
+        message: z.string().trim().min(10, t("form.messageError")),
+      }),
+    [t],
+  );
+
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -43,39 +65,79 @@ export function ContactForm() {
   const mutation = useMutation({
     mutationFn: api.submitContactForm,
     onSuccess: () => {
-      toast.success("Message sent. We’ll get back to you shortly.");
+      toast.success(t("form.successToast"));
+      setFeedback({ type: "success", message: t("form.successBanner") });
       analytics.trackFormSubmit("contact_form", "success");
       form.reset();
     },
     onError: (err) => {
       analytics.trackFormSubmit("contact_form", "error");
       const message =
-        err instanceof ApiError
-          ? err.message
-          : "Something went wrong. Please try again.";
+        err instanceof ApiError ? err.message : t("form.errorToast");
       toast.error(message);
+      setFeedback({ type: "error", message });
     },
   });
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
+        onSubmit={form.handleSubmit((values) => {
+          setFeedback(null);
+          mutation.mutate(values);
+        })}
         className="space-y-5"
       >
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className={feedback ? "block" : "sr-only"}
+        >
+          {feedback && (
+            <div
+              className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
+                feedback.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-red-200 bg-red-50 text-red-700"
+              }`}
+            >
+              {feedback.type === "success" ? (
+                <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{feedback.message}</span>
+            </div>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>
+                  {t("form.nameLabel")}
+                  <span aria-hidden="true" className="text-destructive ml-0.5">
+                    *
+                  </span>
+                </FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder="Jane Doe"
-                    autoComplete="name"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <User
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <Input
+                      placeholder={t("form.namePlaceholder")}
+                      autoComplete="name"
+                      enterKeyHint="next"
+                      required
+                      className={ICON_INPUT_CLASS}
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -86,13 +148,31 @@ export function ContactForm() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>
+                  {t("form.emailLabel")}
+                  <span aria-hidden="true" className="text-destructive ml-0.5">
+                    *
+                  </span>
+                </FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder="jane@company.com"
-                    autoComplete="email"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <Mail
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <Input
+                      type="email"
+                      placeholder={t("form.emailPlaceholder")}
+                      autoComplete="email"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      required
+                      className={ICON_INPUT_CLASS}
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -105,13 +185,26 @@ export function ContactForm() {
           name="company"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Company (optional)</FormLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FormLabel>{t("form.companyLabel")}</FormLabel>
+                <span className="text-xs text-slate-400">
+                  {t("form.companyOptional")}
+                </span>
+              </div>
               <FormControl>
-                <Input
-                  placeholder="Acme Inc."
-                  autoComplete="organization"
-                  {...field}
-                />
+                <div className="relative">
+                  <Building2
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    placeholder={t("form.companyPlaceholder")}
+                    autoComplete="organization"
+                    enterKeyHint="next"
+                    className={ICON_INPUT_CLASS}
+                    {...field}
+                  />
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -123,10 +216,17 @@ export function ContactForm() {
           name="message"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>How can we help?</FormLabel>
+              <FormLabel>
+                {t("form.messageLabel")}
+                <span aria-hidden="true" className="text-destructive ml-0.5">
+                  *
+                </span>
+              </FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="What are you trying to build, and what data problems are you facing?"
+                  placeholder={t("form.messagePlaceholder")}
+                  required
+                  className="min-h-32 resize-y rounded-xl bg-slate-50/75 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:border-primary focus-visible:ring-primary/20"
                   {...field}
                 />
               </FormControl>
@@ -135,16 +235,24 @@ export function ContactForm() {
           )}
         />
 
-        <Button type="submit" disabled={mutation.isPending} className="w-full">
+        <Button
+          type="submit"
+          loading={mutation.isPending}
+          className="w-full h-11 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+        >
           {mutation.isPending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Sending…
-            </>
+            t("form.submitting")
           ) : (
-            "Send message"
+            <>
+              <span>{t("form.submit")}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </>
           )}
         </Button>
+
+        <p className="text-center text-xs text-slate-500">
+          {t("form.privacyNote")}
+        </p>
       </form>
     </Form>
   );

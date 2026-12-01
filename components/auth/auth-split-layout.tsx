@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
+import { FooterBottomBar } from "@/components/FooterBottomBar";
 import { AuthVisualHero } from "./auth-visual-hero";
 import {
   AmazonS3Logo,
@@ -14,7 +15,7 @@ import {
   PolarsLogo,
   PostgresLogo,
   SnowflakeLogo,
-  XetherBrandMark,
+  XetherLogo,
 } from "@/components/BrandLogos";
 
 const SCATTERED_STACK_TAGS = [
@@ -112,13 +113,7 @@ export function AuthSplitLayout({ children }: { children: React.ReactNode }) {
           href="/"
           className="inline-flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full pr-1"
         >
-          <XetherBrandMark size={30} variant="light" />
-          <span className="text-lg font-bold tracking-tight text-slate-950">
-            Xether{" "}
-            <span className="text-primary group-hover:opacity-90 transition-opacity">
-              AI
-            </span>
-          </span>
+          <XetherLogo size={28} variant="light" />
           <span className="hidden sm:inline-flex rounded-full border border-slate-200 bg-white/85 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shadow-2xs">
             {t("cloudPlatform")}
           </span>
@@ -165,48 +160,9 @@ export function AuthSplitLayout({ children }: { children: React.ReactNode }) {
         ))}
       </div>
 
-      {/* Unified Bottom Footer */}
-      <footer className="relative z-20 max-w-7xl mx-auto w-full px-6 pb-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <span>{t("operationalStatus")}</span>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3.5">
-          <span>
-            &copy; {new Date().getFullYear()}{" "}
-            <span className="text-primary font-semibold">Xether AI</span>.{" "}
-            {t("allRightsReserved")}
-          </span>
-          <span className="hidden sm:inline text-slate-300">•</span>
-          <div className="flex items-center gap-3.5">
-            <a
-              href="https://docs.xether.ai"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-slate-900 transition-colors"
-            >
-              {t("docs")}
-            </a>
-            <a
-              href="https://docs.xether.ai/api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-slate-900 transition-colors"
-            >
-              {t("api")}
-            </a>
-            <Link
-              href="/contact"
-              className="hover:text-slate-900 transition-colors"
-            >
-              {t("support")}
-            </Link>
-          </div>
-        </div>
+      {/* Shared Bottom Legal, Language Switcher & Social Bar */}
+      <footer className="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-8 pb-6 pt-4">
+        <FooterBottomBar />
       </footer>
     </div>
   );

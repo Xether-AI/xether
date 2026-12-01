@@ -1,17 +1,20 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
+import { OtpInput } from "@/components/auth/otp-input";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Form,
   FormControl,
@@ -25,10 +28,26 @@ import { toast } from "sonner";
 
 export function ForgotPasswordForm({
   onBackToSignIn,
+  onStepChange,
 }: {
   onBackToSignIn?: () => void;
+  onStepChange?: (step: "request" | "verify", targetEmail?: string) => void;
 }) {
   const t = useTranslations("Auth");
+  const router = useRouter();
+  const [step, setStep] = useState<"request" | "verify">("request");
+  const [targetEmail, setTargetEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [resendSeconds, setResendSeconds] = useState(0);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendSeconds]);
 
   const schema = useMemo(
     () =>
@@ -43,11 +62,17 @@ export function ForgotPasswordForm({
     defaultValues: { email: "" },
   });
 
-  const mutation = useMutation({
+  const requestMutation = useMutation({
     mutationFn: api.forgotPassword,
-    onSuccess: () => {
+    onSuccess: (_res, variables) => {
+      const normalized = variables.email.trim();
+      setTargetEmail(normalized);
+      setOtpCode("");
+      setOtpError(null);
+      setResendSeconds(60);
+      setStep("verify");
+      onStepChange?.("verify", normalized);
       toast.success(t("forgotPassword.successToast"));
-      form.reset();
     },
     onError: (err) => {
       const message =
@@ -56,11 +81,124 @@ export function ForgotPasswordForm({
     },
   });
 
+  const verifyCodeMutation = useMutation({
+    mutationFn: () =>
+      api.verifyResetCode({
+        email: targetEmail,
+        code: otpCode,
+      }),
+    onSuccess: (res) => {
+      toast.success(t("forgotPassword.codeVerifiedToast"));
+      router.push(`/reset-password?token=${encodeURIComponent(res.reset_token)}`);
+    },
+    onError: (err) => {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : t("forgotPassword.invalidCodeToast");
+      setOtpError(msg);
+      toast.error(msg);
+    },
+  });
+
+  const renderBackControl = () =>
+    onBackToSignIn ? (
+      <button
+        type="button"
+        onClick={onBackToSignIn}
+        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-primary hover:border-primary/40 transition-all cursor-pointer"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {t("forgotPassword.backToSignIn")}
+      </button>
+    ) : (
+      <Link
+        href="/login"
+        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-primary hover:border-primary/40 transition-all"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {t("forgotPassword.backToSignIn")}
+      </Link>
+    );
+
+  if (step === "verify") {
+    return (
+      <div className="space-y-5">
+        <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-800">
+          {targetEmail}
+        </div>
+
+        <div className="space-y-2.5">
+          <label className="block text-sm font-medium text-slate-900">
+            {t("forgotPassword.otpLabel")}
+          </label>
+          <OtpInput
+            value={otpCode}
+            onChange={(val) => {
+              setOtpCode(val);
+              if (otpError) setOtpError(null);
+            }}
+            hasError={Boolean(otpError)}
+            disabled={verifyCodeMutation.isPending}
+          />
+          {otpError && (
+            <p className="text-xs font-medium text-red-600">{otpError}</p>
+          )}
+          <p className="text-xs text-slate-500">
+            {t("forgotPassword.magicLinkHelper")}
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          disabled={otpCode.length !== 6 || verifyCodeMutation.isPending}
+          onClick={() => verifyCodeMutation.mutate()}
+          className="w-full h-11 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+        >
+          {verifyCodeMutation.isPending ? (
+            <>
+              <Spinner size="sm" />
+              {t("forgotPassword.verifyingCode")}
+            </>
+          ) : (
+            t("forgotPassword.verifyCodeCta")
+          )}
+        </Button>
+
+        <div className="flex items-center justify-center gap-3 text-xs">
+          <button
+            type="button"
+            disabled={resendSeconds > 0 || requestMutation.isPending}
+            onClick={() => requestMutation.mutate({ email: targetEmail })}
+            className="font-medium text-slate-600 hover:text-primary disabled:text-slate-400 cursor-pointer disabled:cursor-not-allowed"
+          >
+            {resendSeconds > 0
+              ? `${t("forgotPassword.resendCountdown")} ${resendSeconds}s`
+              : t("forgotPassword.resendCode")}
+          </button>
+          <span className="text-slate-300">•</span>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("request");
+              onStepChange?.("request");
+            }}
+            className="font-semibold text-primary hover:underline cursor-pointer"
+          >
+            {t("forgotPassword.useDifferentEmail")}
+          </button>
+        </div>
+
+        <div className="pt-1 text-center">{renderBackControl()}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
+          onSubmit={form.handleSubmit((values) => requestMutation.mutate(values))}
           className="space-y-4"
         >
           <FormField
@@ -86,12 +224,12 @@ export function ForgotPasswordForm({
           />
           <Button
             type="submit"
-            disabled={mutation.isPending}
+            disabled={requestMutation.isPending}
             className="w-full h-11 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
           >
-            {mutation.isPending ? (
+            {requestMutation.isPending ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Spinner size="sm" />
                 {t("forgotPassword.submitting")}
               </>
             ) : (
@@ -101,26 +239,7 @@ export function ForgotPasswordForm({
         </form>
       </Form>
 
-      <div className="pt-1 text-center">
-        {onBackToSignIn ? (
-          <button
-            type="button"
-            onClick={onBackToSignIn}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-primary hover:border-primary/40 transition-all cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {t("forgotPassword.backToSignIn")}
-          </button>
-        ) : (
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-primary hover:border-primary/40 transition-all"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {t("forgotPassword.backToSignIn")}
-          </Link>
-        )}
-      </div>
+      <div className="pt-1 text-center">{renderBackControl()}</div>
     </div>
   );
 }
