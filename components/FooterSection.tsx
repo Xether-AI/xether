@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Building2, Layers, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { XetherBrandMark } from "./BrandLogos";
+import { XetherLogo } from "./BrandLogos";
 import { FooterBottomBar } from "./FooterBottomBar";
 
 export function FooterSection() {
@@ -58,11 +58,8 @@ export function FooterSection() {
         <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-10 items-start">
           {/* Brand Column */}
           <div className="space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <XetherBrandMark size={26} />
-              <span className="text-lg font-bold tracking-tight text-foreground">
-                Xether <span className="text-primary">AI</span>
-              </span>
+            <Link href="/" className="inline-flex items-center">
+              <XetherLogo size={26} />
             </Link>
             <p className="text-[13px] text-slate-500 leading-relaxed max-w-67.5">
               {t("tagline")}

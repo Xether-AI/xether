@@ -14,7 +14,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { XetherBrandMark } from "./BrandLogos";
+import { XetherLogo } from "./BrandLogos";
 import { isAuthRoutePath } from "@/lib/navigation/auth-routes";
 
 export function Header() {
@@ -56,18 +56,12 @@ export function Header() {
           data-scrolled={isScrolled ? "true" : "false"}
           className="floating-nav-pill max-w-306 mx-auto h-16 px-4 sm:px-5 rounded-full flex items-center justify-between gap-4"
         >
-          {/* Left: Geometric Brand Mark + Wordmark */}
+          {/* Left: Iris 45° Brand Mark + Wordmark */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full pr-1"
+            className="flex items-center shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full pr-1"
           >
-            <XetherBrandMark size={28} />
-            <span className="text-lg font-bold tracking-tight text-foreground">
-              Xether{" "}
-              <span className="text-primary group-hover:opacity-90 transition-opacity">
-                AI
-              </span>
-            </span>
+            <XetherLogo size={28} />
           </Link>
 
           {/* Center: Compact Navigation */}
