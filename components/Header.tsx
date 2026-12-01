@@ -15,15 +15,12 @@ import {
   X,
 } from "lucide-react";
 import { XetherBrandMark } from "./BrandLogos";
-
-const AUTH_ROUTES = ["/login", "/signup"];
+import { isAuthRoutePath } from "@/lib/navigation/auth-routes";
 
 export function Header() {
   const pathname = usePathname();
   const t = useTranslations("Header");
-  const isAuthRoute = AUTH_ROUTES.some(
-    (route) => pathname === route || pathname?.startsWith(`${route}/`),
-  );
+  const isAuthRoute = isAuthRoutePath(pathname);
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

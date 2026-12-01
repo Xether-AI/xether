@@ -12,7 +12,6 @@ import {
   Check,
   Eye,
   EyeOff,
-  Loader2,
   Lock,
   Mail,
   MailCheck,
@@ -32,6 +31,7 @@ import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { OtpInput } from "@/components/auth/otp-input";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Form,
   FormControl,
@@ -371,7 +371,7 @@ export function SignupForm({
                 >
                   {startMutation.isPending ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Spinner size="sm" />
                       {t("signup.sendingCode")}
                     </>
                   ) : (
@@ -447,7 +447,7 @@ export function SignupForm({
             >
               {verifyMutation.isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Spinner size="sm" />
                   {t("signup.verifying")}
                 </>
               ) : (
@@ -639,7 +639,7 @@ export function SignupForm({
                 >
                   {completeMutation.isPending ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Spinner size="sm" />
                       {t("signup.submitting")}
                     </>
                   ) : (

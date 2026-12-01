@@ -374,5 +374,54 @@
       "enterpriseSso": "Continue with Enterprise SSO",
       "orContinueWithEmail": "or continue with email"
     }
+  },
+  "Contact": {
+    "metaTitle": "Contact Sales",
+    "metaDescription": "Speak with Xether AI engineering about Dedicated VPC, BYOC deployments, PostgreSQL FORCE RLS, and multi-team workspaces.",
+    "backToHome": "Back to home",
+    "badge": "ENTERPRISE ARCHITECTURE",
+    "title": "Talk with Xether AI engineering",
+    "subtitle": "Tell us about your pipelines, compliance requirements, and deployment topology. You will speak directly with an infrastructure engineer.",
+    "responseBadge": "< 4h typical engineering response",
+    "highlightsTitle": "Built for production scale",
+    "highlights": [
+      {
+        "title": "Dedicated VPC, BYOC & On-Premise",
+        "description": "Run Polars + DuckDB workers inside your own AWS, GCP, Azure VPC, or private bare-metal cluster with zero data egress."
+      },
+      {
+        "title": "PostgreSQL FORCE RLS & Verified Storage",
+        "description": "Strict organization and team row-level isolation, SAML/OIDC SSO, immutable audit logs, and SHA-256 verified artifacts."
+      },
+      {
+        "title": "Unlimited Projects Across Teams",
+        "description": "Structure your entire ML organization cleanly with Organizations, Teams, and unlimited projects without artificial tier caps."
+      }
+    ],
+    "directTitle": "Direct engineering channels",
+    "directEmailLabel": "Solutions & Architecture",
+    "directSecurityLabel": "Security & Compliance",
+    "cardTitle": "Request a technical consultation",
+    "cardSubtitle": "Share your stack and goals — we will follow up with architecture notes and a tailored rollout plan.",
+    "form": {
+      "nameLabel": "Full name",
+      "namePlaceholder": "Jane Doe",
+      "nameError": "Please enter your name (at least 2 characters).",
+      "emailLabel": "Work email",
+      "emailPlaceholder": "jane@company.com",
+      "emailError": "Please enter a valid work email address.",
+      "companyLabel": "Company or Organization",
+      "companyOptional": "Optional",
+      "companyPlaceholder": "Acme ML",
+      "messageLabel": "How can we help?",
+      "messagePlaceholder": "Tell us about your dataset volumes, orchestrators, compliance needs, or BYOC targets…",
+      "messageError": "Please tell us a bit more (at least 10 characters).",
+      "submit": "Send inquiry",
+      "submitting": "Sending inquiry…",
+      "successToast": "Inquiry sent. Our engineering team will reply shortly.",
+      "successBanner": "Thanks for reaching out — we received your inquiry and will respond within 4 business hours.",
+      "errorToast": "Could not send your inquiry. Please try again.",
+      "privacyNote": "No spam, no automated drip sequences — your note goes straight to our solutions engineers."
+    }
   }
 }

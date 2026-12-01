@@ -8,7 +8,6 @@ import {
   Bell,
   ChevronsUpDown,
   Cpu,
-  CreditCard,
   Database,
   FileText,
   Folder,
@@ -40,9 +39,11 @@ import {
   XetherBrandMark,
   XetherCloudLogo,
 } from "./BrandLogos";
+import { Spinner } from "./ui/spinner";
 
 type SidebarSectionKey =
   | "dashboard"
+  | "projects"
   | "pipelines"
   | "datasets"
   | "connectors"
@@ -53,34 +54,33 @@ type SidebarSectionKey =
   | "keys"
   | "security"
   | "audit"
-  | "billing"
   | "settings";
 
 const TEAMS = [
   {
-    id: "acme-ml",
-    label: "acme-ml",
-    members: 11,
-    plan: "Pro Team",
+    id: "core-platform",
+    label: "Core Platform",
+    members: 14,
+    projectsCount: 12,
     project: "churn-v4",
-    badgeBg: "bg-[#4F46E5]",
-    icon: Cpu,
-  },
-  {
-    id: "core-data",
-    label: "core-data",
-    members: 24,
-    plan: "Enterprise",
-    project: "lakehouse-ingest",
-    badgeBg: "bg-[#0D9488]",
+    badgeBg: "bg-[#0EA57A]",
     icon: Layers,
   },
   {
-    id: "sandbox-lab",
-    label: "sandbox-lab",
-    members: 3,
-    plan: "Sandbox",
-    project: "eval-runs",
+    id: "vision-research",
+    label: "Vision Research",
+    members: 9,
+    projectsCount: 8,
+    project: "multimodal-eval",
+    badgeBg: "bg-[#0284C7]",
+    icon: Cpu,
+  },
+  {
+    id: "data-engineering",
+    label: "Data Engineering",
+    members: 18,
+    projectsCount: 15,
+    project: "lakehouse-ingest",
     badgeBg: "bg-slate-800",
     icon: Sparkles,
   },
@@ -98,8 +98,8 @@ const KPIS = [
     value: "148",
     delta: "+12 this wk",
     icon: Database,
-    iconBg: "bg-[#F0FDFA] text-[#0D9488]",
-    deltaColor: "text-[#0D9488]",
+    iconBg: "bg-[#ECFDF5] text-[#0EA57A]",
+    deltaColor: "text-[#0EA57A]",
   },
   {
     label: "Data Quality Score",
@@ -190,7 +190,7 @@ const SNAPSHOTS = [
     rows: "100,000 rows",
     quality: "98.9%",
     status: "Protected",
-    statusClass: "bg-[#F0FDFA] text-[#0D9488]",
+    statusClass: "bg-[#ECFDF5] text-[#0EA57A]",
     Logo: AmazonS3Logo,
   },
 ];
@@ -223,6 +223,12 @@ export function DashboardPreview() {
     {
       title: "RESOURCES",
       items: [
+        {
+          id: "projects",
+          label: "Projects",
+          icon: Folder,
+          badge: String(activeTeam.projectsCount),
+        },
         { id: "pipelines", label: "Pipelines", icon: Network, badge: "7" },
         { id: "datasets", label: "Datasets", icon: Database, badge: "24" },
         { id: "connectors", label: "Connectors", icon: Plug, logos: true },
@@ -243,7 +249,6 @@ export function DashboardPreview() {
         { id: "keys", label: "API Keys", icon: Key },
         { id: "security", label: "Security & FORCE RLS", icon: ShieldCheck },
         { id: "audit", label: "Audit Logs", icon: FileText },
-        { id: "billing", label: "Billing & Plan", icon: CreditCard },
         { id: "settings", label: "Settings", icon: Settings },
       ],
     },
@@ -265,9 +270,9 @@ export function DashboardPreview() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 hover:bg-slate-100 transition-colors"
           >
             <XetherCloudLogo size={18} />
-            <span className="text-xs font-semibold text-slate-900">xether-cloud</span>
+            <span className="text-xs font-semibold text-slate-900">acme-ml</span>
             <span className="hidden sm:inline rounded px-1.5 py-0.5 text-[9px] font-mono bg-slate-200/75 text-slate-600">
-              Enterprise
+              Org
             </span>
             <ChevronsUpDown className="w-3 h-3 text-slate-400" aria-hidden="true" />
           </button>
@@ -287,7 +292,7 @@ export function DashboardPreview() {
               <TeamIcon className="w-2.5 h-2.5" aria-hidden="true" />
             </span>
             <span className="text-xs font-semibold text-slate-900">{activeTeam.label}</span>
-            <span className="hidden sm:inline rounded px-1.5 py-0.5 text-[9px] font-mono bg-[#EEF2FF] text-[#4F46E5]">
+            <span className="hidden sm:inline rounded px-1.5 py-0.5 text-[9px] font-mono bg-[#ECFDF5] text-[#059669]">
               Team
             </span>
             <ChevronsUpDown className="w-3 h-3 text-slate-400" aria-hidden="true" />
@@ -302,7 +307,7 @@ export function DashboardPreview() {
             title="Switch project"
             className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 hover:bg-slate-100 transition-colors"
           >
-            <Folder className="w-3.5 h-3.5 text-[#0D9488]" aria-hidden="true" />
+            <Folder className="w-3.5 h-3.5 text-[#0EA57A]" aria-hidden="true" />
             <span className="text-xs font-semibold text-slate-900">{activeTeam.project}</span>
             <span className="rounded px-1.5 py-0.5 text-[9px] font-mono bg-[#ECFDF5] text-[#059669]">
               Prod
@@ -379,7 +384,7 @@ export function DashboardPreview() {
                     ))}
                   </div>
                   <p className="text-[10px] text-slate-500 truncate">
-                    {activeTeam.members} members · {activeTeam.plan}
+                    {activeTeam.members} members · {activeTeam.projectsCount} projects
                   </p>
                 </div>
               </div>
@@ -410,7 +415,7 @@ export function DashboardPreview() {
                         <span className="inline-flex items-center gap-2 min-w-0">
                           <Icon
                             className={`w-3.5 h-3.5 shrink-0 ${
-                              isActive ? "text-[#0D9488]" : "text-slate-500"
+                              isActive ? "text-[#0EA57A]" : "text-slate-500"
                             }`}
                           />
                           <span className="truncate">{item.label}</span>
@@ -437,18 +442,21 @@ export function DashboardPreview() {
             </nav>
           </div>
 
-          {/* Storage Quota Meter */}
+          {/* Unlimited Workspace Projects Summary */}
           <div className="mt-4 rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-slate-700">Storage Quota</span>
-              <span className="font-mono font-semibold text-[#0D9488]">64%</span>
+              <span className="font-semibold text-slate-700">Workspace Projects</span>
+              <span className="rounded px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-[#ECFDF5] text-[#059669]">
+                Unlimited
+              </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div className="h-full w-[64%] rounded-full bg-[#0D9488]" />
-            </div>
-            <p className="text-[10px] font-mono text-slate-500">
-              320 GiB / 500 GiB · {activeTeam.plan}
+            <p className="text-[10px] font-mono text-slate-600">
+              {activeTeam.projectsCount} active projects · No tier cap
             </p>
+            <div className="flex items-center gap-1.5 pt-0.5 text-[10px] font-mono text-[#0EA57A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0EA57A]" />
+              <span>FORCE RLS · Org → Team isolated</span>
+            </div>
           </div>
         </aside>
 
@@ -457,14 +465,14 @@ export function DashboardPreview() {
           {/* Workspace Header Row */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-mono font-medium text-[#0D9488]">
-                xether-cloud / {activeTeam.label} / {activeTeam.project}
+              <p className="text-[10px] font-mono font-medium text-[#0EA57A]">
+                acme-ml / {activeTeam.label} / {activeTeam.project}
               </p>
               <h3 className="text-lg font-bold tracking-tight text-slate-900">
                 Team Workspace Overview
               </h3>
               <p className="text-[11px] text-slate-500">
-                3 active projects · 7 pipelines running · All systems operational
+                {activeTeam.projectsCount} projects (unlimited) · 7 pipelines running · All systems operational
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -554,9 +562,10 @@ export function DashboardPreview() {
                       </div>
                     </div>
                     <span
-                      className={`text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 ${stage.badgeClass}`}
+                      className={`inline-flex items-center gap-1 text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 ${stage.badgeClass}`}
                     >
-                      {stage.status}
+                      {stage.status === "Running" && <Spinner size="xs" />}
+                      <span>{stage.status}</span>
                     </span>
                   </div>
                 ))}
@@ -573,7 +582,7 @@ export function DashboardPreview() {
                     Last 12 ingestion windows
                   </p>
                 </div>
-                <span className="rounded-md bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#0D9488]">
+                <span className="rounded-md bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#0EA57A]">
                   99.4% avg
                 </span>
               </div>
@@ -582,7 +591,7 @@ export function DashboardPreview() {
                 {QUALITY_BARS.map((val, idx) => (
                   <div key={idx} className="flex-1 h-full flex items-end">
                     <div
-                      className="w-full rounded-t-[3px] bg-linear-to-t from-[#5EEAD4]/80 to-[#0D9488]"
+                      className="w-full rounded-t-[3px] bg-linear-to-t from-[#34D399]/80 to-[#0EA57A]"
                       style={{ height: `${val}%` }}
                     />
                   </div>
@@ -601,7 +610,7 @@ export function DashboardPreview() {
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden text-left">
             <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2">
-                <GitBranch className="w-3.5 h-3.5 text-[#0D9488]" aria-hidden="true" />
+                <GitBranch className="w-3.5 h-3.5 text-[#0EA57A]" aria-hidden="true" />
                 <h4 className="text-xs font-bold text-slate-900">
                   Recent Versioned Snapshots
                 </h4>
@@ -639,7 +648,7 @@ export function DashboardPreview() {
                       <span className="hidden sm:inline text-slate-500">
                         {snap.rows}
                       </span>
-                      <span className="font-semibold text-[#0D9488]">
+                      <span className="font-semibold text-[#0EA57A]">
                         {snap.quality}
                       </span>
                       <span

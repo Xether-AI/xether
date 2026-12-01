@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Cpu, GitBranch, ShieldCheck, Sparkles } from "lucide-react";
+import { Cpu, GitBranch, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 const capabilityMeta = [

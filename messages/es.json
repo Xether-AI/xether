@@ -374,5 +374,54 @@
       "enterpriseSso": "Continuar con Enterprise SSO",
       "orContinueWithEmail": "o continúa con tu correo"
     }
+  },
+  "Contact": {
+    "metaTitle": "Contactar con Ventas",
+    "metaDescription": "Habla con el equipo de ingeniería de Xether AI sobre despliegues Dedicated VPC, BYOC, PostgreSQL FORCE RLS y espacios multiequipo.",
+    "backToHome": "Volver al inicio",
+    "badge": "ARQUITECTURA EMPRESARIAL",
+    "title": "Habla con ingeniería de Xether AI",
+    "subtitle": "Cuéntanos sobre tus pipelines, requisitos de cumplimiento y topología de despliegue. Hablarás directamente con un ingeniero de infraestructura.",
+    "responseBadge": "< 4 h respuesta habitual de ingeniería",
+    "highlightsTitle": "Diseñado para escala en producción",
+    "highlights": [
+      {
+        "title": "Dedicated VPC, BYOC y On-Premise",
+        "description": "Ejecuta workers Polars + DuckDB dentro de tu propia VPC en AWS, GCP, Azure o clúster privado sin salida de datos."
+      },
+      {
+        "title": "PostgreSQL FORCE RLS y almacenamiento verificado",
+        "description": "Aislamiento estricto por organización y equipo, SSO SAML/OIDC, registros de auditoría inmutables y artefactos verificados con SHA-256."
+      },
+      {
+        "title": "Proyectos ilimitados entre equipos",
+        "description": "Estructura toda tu organización de ML con Organizaciones, Equipos y proyectos ilimitados sin topes artificiales."
+      }
+    ],
+    "directTitle": "Canales directos de ingeniería",
+    "directEmailLabel": "Soluciones y Arquitectura",
+    "directSecurityLabel": "Seguridad y Cumplimiento",
+    "cardTitle": "Solicita una consulta técnica",
+    "cardSubtitle": "Comparte tu stack y objetivos: te responderemos con notas de arquitectura y un plan de despliegue a medida.",
+    "form": {
+      "nameLabel": "Nombre completo",
+      "namePlaceholder": "Jane Doe",
+      "nameError": "Ingresa tu nombre (al menos 2 caracteres).",
+      "emailLabel": "Correo laboral",
+      "emailPlaceholder": "jane@empresa.com",
+      "emailError": "Ingresa un correo electrónico válido.",
+      "companyLabel": "Empresa u organización",
+      "companyOptional": "Opcional",
+      "companyPlaceholder": "Acme ML",
+      "messageLabel": "¿Cómo podemos ayudarte?",
+      "messagePlaceholder": "Cuéntanos sobre el volumen de tus datos, orquestadores, requisitos de cumplimiento o destino BYOC…",
+      "messageError": "Cuéntanos un poco más (al menos 10 caracteres).",
+      "submit": "Enviar consulta",
+      "submitting": "Enviando consulta…",
+      "successToast": "Consulta enviada. Nuestro equipo de ingeniería responderá pronto.",
+      "successBanner": "Gracias por escribirnos — recibimos tu consulta y responderemos en menos de 4 horas hábiles.",
+      "errorToast": "No se pudo enviar tu consulta. Inténtalo nuevamente.",
+      "privacyNote": "Sin spam ni secuencias automatizadas: tu mensaje llega directo a nuestros ingenieros de soluciones."
+    }
   }
 }
