@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import type { NextResponse } from 'next/server'
+import { buildBackendUrl, getBackendBaseUrl } from '@/lib/server/backend'
 
 export const SESSION_COOKIE_ACCESS = 'xether_access_token'
 export const SESSION_COOKIE_REFRESH = 'xether_refresh_token'
@@ -77,5 +78,22 @@ export async function getRefreshToken() {
 
 export async function isAuthenticated() {
   const token = await getAccessToken()
-  return Boolean(token)
+  if (!token) return false
+
+  const baseUrl = getBackendBaseUrl()
+  if (!baseUrl) return false
+
+  try {
+    const res = await fetch(buildBackendUrl('/api/v1/auth/me', baseUrl), {
+      method: 'GET',
+      headers: {
+        authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5_000),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
 }
