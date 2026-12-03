@@ -39,7 +39,12 @@ test("auth pages render cleanly", async ({ page }) => {
 
 test("contact page renders cleanly", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page.getByRole("heading", { name: "Contact sales" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Talk with Xether AI engineering" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Request a technical consultation" }),
+  ).toBeVisible();
 });
 
 test("website enforces light-only mode without a dark-mode toggle", async ({ page }) => {
