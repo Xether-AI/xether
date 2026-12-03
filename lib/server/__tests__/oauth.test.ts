@@ -49,14 +49,41 @@ describe('Website secret-free OAuth BFF helpers', () => {
       `redirect_uri=${encodeURIComponent('http://localhost:3000/api/auth/oauth2/google/callback')}`,
     )
 
-    expect(res.status).toBe(307)
+    expect(res.status).toBe(302)
     expect(res.headers.get('location')).toBe(
       'https://accounts.google.com/o/oauth2/v2/auth?client_id=abc&state=111',
     )
-    expect(res.cookies.get('xether_oauth_state')?.value).toBe(
-      '11111111-2222-3333-4444-555555555555',
-    )
+    const stateCookie = res.cookies.get('xether_oauth_state')
+    expect(stateCookie?.value).toBe('11111111-2222-3333-4444-555555555555')
+    expect(stateCookie?.path).toBe('/')
     expect(res.cookies.get('xether_oauth_next')?.value).toBe('/datasets')
+  })
+
+  it('handleOAuthCallback falls back to Cookie header when cookies() store is empty', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          access_token: 'xether-jwt-header-fallback',
+          refresh_token: 'xether-refresh-header-fallback',
+          token_type: 'bearer',
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    )
+
+    const req = new Request(
+      'http://localhost:3000/api/auth/oauth2/google/callback?code=g-code&state=header-state-1234',
+      {
+        headers: {
+          cookie: 'xether_oauth_state=header-state-1234; xether_oauth_next=%2Fpipelines',
+        },
+      },
+    )
+    const res = await handleOAuthCallback(req, 'google')
+
+    expect(res.status).toBe(307)
+    expect(res.headers.get('location')).toBe('http://localhost:3001/pipelines')
+    expect(res.cookies.get('xether_access_token')?.value).toBe('xether-jwt-header-fallback')
   })
 
   it('handleOAuthCallback rejects mismatched state cookies', async () => {
