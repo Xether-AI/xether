@@ -14,12 +14,31 @@ export type OAuthProvider = 'google' | 'github' | 'gitlab' | 'enterprise'
 
 const OAUTH_STATE_COOKIE = 'xether_oauth_state'
 const OAUTH_NEXT_COOKIE = 'xether_oauth_next'
-const STATE_COOKIE_PATH = '/api/auth/oauth2'
+const STATE_COOKIE_PATH = '/'
 
 function getCallbackPath(provider: OAuthProvider): string {
   return provider === 'enterprise'
     ? '/api/auth/oauth2/callback'
     : `/api/auth/oauth2/${provider}/callback`
+}
+
+function readCookieFromHeader(req: Request, name: string): string | null {
+  const cookieHeader = req.headers.get('cookie')
+  if (!cookieHeader) return null
+  for (const part of cookieHeader.split(';')) {
+    const eqIndex = part.indexOf('=')
+    if (eqIndex === -1) continue
+    const key = part.slice(0, eqIndex).trim()
+    if (key === name) {
+      const rawValue = part.slice(eqIndex + 1).trim()
+      try {
+        return decodeURIComponent(rawValue)
+      } catch {
+        return rawValue
+      }
+    }
+  }
+  return null
 }
 
 function stateCookieOptions(maxAge: number) {
@@ -90,7 +109,7 @@ export async function startOAuthFlow(req: Request, provider: OAuthProvider) {
     )
   }
 
-  const res = NextResponse.redirect(data.authorize_url)
+  const res = NextResponse.redirect(data.authorize_url, 302)
   res.cookies.set(OAUTH_STATE_COOKIE, state, stateCookieOptions(10 * 60))
 
   const next = requestUrl.searchParams.get('next')
@@ -118,13 +137,25 @@ export async function handleOAuthCallback(req: Request, provider: OAuthProvider)
   const code = requestUrl.searchParams.get('code')
   const state = requestUrl.searchParams.get('state')
   const cookieStore = await cookies()
-  const storedState = cookieStore.get(OAUTH_STATE_COOKIE)?.value ?? null
-  const storedNext = cookieStore.get(OAUTH_NEXT_COOKIE)?.value ?? null
+  const storedState =
+    cookieStore.get(OAUTH_STATE_COOKIE)?.value ??
+    readCookieFromHeader(req, OAUTH_STATE_COOKIE)
+  const storedNext =
+    cookieStore.get(OAUTH_NEXT_COOKIE)?.value ??
+    readCookieFromHeader(req, OAUTH_NEXT_COOKIE)
 
   if (!code) {
     return failOAuth(req, 'Missing OAuth authorization code.')
   }
   if (!state || !storedState || state !== storedState) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('[OAuth] State validation failed', {
+        provider,
+        hasQueryState: Boolean(state),
+        hasCookieState: Boolean(storedState),
+        matched: Boolean(state && storedState && state === storedState),
+      })
+    }
     return failOAuth(req, 'Invalid or expired OAuth state. Please try again.')
   }
 
